@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini BBS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1d1b1a;
+        --paper: #f7f1e8;
+        --paper-2: #efe7dd;
+        --accent: #ed8f37;
+        --accent-2: #2d6b5f;
+        --outline: rgba(29, 27, 26, 0.15);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+        color: var(--ink);
+        background: radial-gradient(circle at 10% 10%, #fff2d9 0%, var(--paper) 45%, #e7edf1 100%);
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 40px 20px 60px;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+          135deg,
+          rgba(0, 0, 0, 0.03) 0 2px,
+          transparent 2px 10px
+        );
+        pointer-events: none;
+        mix-blend-mode: multiply;
+      }
+
+      main {
+        width: min(960px, 100%);
+        display: grid;
+        gap: 28px;
+        position: relative;
+        z-index: 1;
+      }
+
+      header {
+        display: grid;
+        gap: 6px;
+      }
+
+      header h1 {
+        font-size: clamp(28px, 4vw, 40px);
+        letter-spacing: 0.02em;
+        margin: 0;
+      }
+
+      header p {
+        margin: 0;
+        font-size: 14px;
+        color: rgba(29, 27, 26, 0.7);
+      }
+
+      .board {
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 20px;
+        border: 1px solid rgba(29, 27, 26, 0.08);
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(29, 27, 26, 0.12);
+        backdrop-filter: blur(8px);
+        animation: float-in 0.7s ease both;
+      }
+
+      @keyframes float-in {
+        from {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      form {
+        display: grid;
+        gap: 16px;
+      }
+
+      label {
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: rgba(29, 27, 26, 0.6);
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid var(--outline);
+        padding: 12px 14px;
+        font-size: 15px;
+        background: #fff;
+        transition: border 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(237, 143, 55, 0.2);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 999px;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(237, 143, 55, 0.3);
+      }
+
+      button.secondary {
+        background: var(--paper-2);
+        color: var(--ink);
+        border: 1px solid rgba(29, 27, 26, 0.1);
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .list {
+        margin: 24px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 14px;
+      }
+
+      .post {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid rgba(29, 27, 26, 0.08);
+        padding: 14px 16px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .post.new {
+        animation: pop-in 0.4s ease-out;
+      }
+
+      @keyframes pop-in {
+        from {
+          transform: translateY(8px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .post-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        color: rgba(29, 27, 26, 0.6);
+      }
+
+      .post-name {
+        font-weight: 600;
+        color: var(--accent-2);
+      }
+
+      .post-body {
+        font-size: 15px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+      }
+
+      .empty {
+        text-align: center;
+        color: rgba(29, 27, 26, 0.6);
+        padding: 28px;
+        border: 1px dashed rgba(29, 27, 26, 0.2);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      footer {
+        font-size: 12px;
+        color: rgba(29, 27, 26, 0.55);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      @media (max-width: 680px) {
+        body {
+          padding: 24px 16px 40px;
+        }
+
+        .board {
+          padding: 20px;
+        }
+
+        .post-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>ミニ掲示板</h1>
+        <p>名前とひとことを投稿できます。内容はこのブラウザに保存されます。</p>
+      </header>
+
+      <section class="board">
+        <form id="post-form">
+          <div>
+            <label for="name">NAME</label>
+            <input id="name" name="name" type="text" placeholder="匿名" maxlength="20" />
+          </div>
+          <div>
+            <label for="message">MESSAGE</label>
+            <textarea
+              id="message"
+              name="message"
+              placeholder="メッセージを書いてください"
+              maxlength="240"
+              required
+            ></textarea>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit">投稿する</button>
+            <button class="secondary" type="button" id="clear">すべて削除</button>
+          </div>
+        </form>
+
+        <ul class="list" id="post-list"></ul>
+        <div class="empty" id="empty">まだ投稿がありません。</div>
+      </section>
+
+      <footer>
+        <span>Mini BBS / localStorage</span>
+        <span>最大240文字まで</span>
+      </footer>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "mini-bbs-posts";
+      const form = document.getElementById("post-form");
+      const nameInput = document.getElementById("name");
+      const messageInput = document.getElementById("message");
+      const list = document.getElementById("post-list");
+      const emptyState = document.getElementById("empty");
+      const clearButton = document.getElementById("clear");
+
+      let posts = [];
+
+      const loadPosts = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          posts = raw ? JSON.parse(raw) : [];
+        } catch (error) {
+          posts = [];
+        }
+      };
+
+      const savePosts = () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      };
+
+      const formatTime = (iso) => {
+        const date = new Date(iso);
+        return date.toLocaleString("ja-JP", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      };
+
+      const createPostElement = (post, isNew) => {
+        const item = document.createElement("li");
+        item.className = "post" + (isNew ? " new" : "");
+
+        const head = document.createElement("div");
+        head.className = "post-head";
+
+        const name = document.createElement("span");
+        name.className = "post-name";
+        name.textContent = post.name || "匿名";
+
+        const time = document.createElement("span");
+        time.textContent = formatTime(post.createdAt);
+
+        head.append(name, time);
+
+        const body = document.createElement("div");
+        body.className = "post-body";
+        body.textContent = post.message;
+
+        item.append(head, body);
+        return item;
+      };
+
+      const renderAll = () => {
+        list.innerHTML = "";
+        if (posts.length === 0) {
+          emptyState.style.display = "block";
+          return;
+        }
+        emptyState.style.display = "none";
+        posts.forEach((post) => {
+          list.append(createPostElement(post, false));
+        });
+      };
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const message = messageInput.value.trim();
+        if (!message) {
+          messageInput.focus();
+          return;
+        }
+
+        const post = {
+          id: crypto.randomUUID(),
+          name: nameInput.value.trim(),
+          message,
+          createdAt: new Date().toISOString(),
+        };
+
+        posts.unshift(post);
+        savePosts();
+
+        const element = createPostElement(post, true);
+        emptyState.style.display = "none";
+        list.prepend(element);
+
+        messageInput.value = "";
+        messageInput.focus();
+      });
+
+      clearButton.addEventListener("click", () => {
+        if (!posts.length) {
+          return;
+        }
+        const confirmed = window.confirm("投稿をすべて削除しますか？");
+        if (!confirmed) {
+          return;
+        }
+        posts = [];
+        savePosts();
+        renderAll();
+      });
+
+      loadPosts();
+      renderAll();
+    </script>
+  </body>
+</html>
